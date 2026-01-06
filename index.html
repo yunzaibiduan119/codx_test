@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>简易计算器</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0f6ff, #fdf6ff);
+      }
+
+      .calculator {
+        width: min(90vw, 420px);
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 18px 45px rgba(34, 76, 152, 0.12);
+        padding: 32px;
+        display: grid;
+        gap: 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        color: #2d3a4a;
+      }
+
+      .fields {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 0.9rem;
+        color: #566174;
+      }
+
+      input[type="number"] {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #d6deea;
+        padding: 12px 14px;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s ease;
+      }
+
+      input[type="number"]:focus {
+        border-color: #6c8cff;
+      }
+
+      .actions {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 0;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #ffffff;
+        transition: transform 0.1s ease, box-shadow 0.2s ease;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .add {
+        background: #4f8cff;
+        box-shadow: 0 10px 20px rgba(79, 140, 255, 0.25);
+      }
+
+      .subtract {
+        background: #ff7c6e;
+        box-shadow: 0 10px 20px rgba(255, 124, 110, 0.25);
+      }
+
+      .result {
+        background: #f6f8fc;
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 1.1rem;
+        color: #2d3a4a;
+      }
+
+      .result span {
+        font-weight: 700;
+        color: #4f8cff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="calculator">
+      <header>
+        <h1>简易计算器</h1>
+        <p>输入两个数字，选择加法或减法即可得到结果。</p>
+      </header>
+
+      <section class="fields">
+        <label>
+          数字 A
+          <input id="numberA" type="number" value="0" />
+        </label>
+        <label>
+          数字 B
+          <input id="numberB" type="number" value="0" />
+        </label>
+      </section>
+
+      <section class="actions">
+        <button class="add" type="button" data-operation="add">加法 +</button>
+        <button class="subtract" type="button" data-operation="subtract">减法 -</button>
+      </section>
+
+      <section class="result" aria-live="polite">
+        结果：<span id="result">0</span>
+      </section>
+    </main>
+
+    <script>
+      const numberA = document.querySelector("#numberA");
+      const numberB = document.querySelector("#numberB");
+      const result = document.querySelector("#result");
+
+      const updateResult = (operation) => {
+        const valueA = Number(numberA.value || 0);
+        const valueB = Number(numberB.value || 0);
+
+        const next = operation === "add" ? valueA + valueB : valueA - valueB;
+        result.textContent = Number.isFinite(next) ? next.toString() : "请输入有效数字";
+      };
+
+      document.querySelectorAll("button[data-operation]").forEach((button) => {
+        button.addEventListener("click", () => {
+          updateResult(button.dataset.operation);
+        });
+      });
+
+      [numberA, numberB].forEach((input) => {
+        input.addEventListener("input", () => {
+          const activeButton = document.querySelector(
+            "button[data-operation].active"
+          );
+          if (activeButton) {
+            updateResult(activeButton.dataset.operation);
+          }
+        });
+      });
+
+      document.querySelectorAll("button[data-operation]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document
+            .querySelectorAll("button[data-operation]")
+            .forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+        });
+      });
+    </script>
+  </body>
+</html>
